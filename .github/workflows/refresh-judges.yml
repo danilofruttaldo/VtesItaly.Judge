@@ -43,6 +43,12 @@ jobs:
       - name: Scrape VEKN judges from vtesexams.com
         run: node scripts/fetch-judges.mjs
 
+      # Gate the new snapshot before it reaches main: the data tests need no
+      # npm install (node:test + repo files only), so a malformed list fails
+      # here instead of turning main red after the push.
+      - name: Validate data/judges.json
+        run: node --test tests/data.test.mjs
+
       - name: Commit and push if changed
         id: commit
         run: |

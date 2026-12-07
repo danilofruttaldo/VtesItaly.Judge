@@ -10,7 +10,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { faqSlug, itemSlug, validateData, validateFaqData, countFaqs } from "../assets/core.mjs";
-import { parseJudges } from "../scripts/fetch-judges.mjs";
+import { parseJudges, shrankTooMuch } from "../scripts/fetch-judges.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = readFileSync(resolve(ROOT, "data/vademecum.json"), "utf8");
@@ -156,6 +156,38 @@ test("parseJudges() reads the inline guardians array of vtesexams.com", () => {
 test("parseJudges() returns null when the page has no guardians data", () => {
   assert.equal(parseJudges("<html><body>Error: 404 Component not found.</body></html>", "IT"), null);
   assert.equal(parseJudges("<script>const guardians = [{broken</script>", "IT"), null);
+});
+
+test("parseJudges() fails loudly on an Italian row with a changed shape", () => {
+  const ok = {
+    veknNumber: "1234567",
+    displayName: "Mario Rossi",
+    countryCode: "IT",
+    judgeRank: "Elder",
+    accreditedOn: "2024-02-01",
+    validUntil: "2027-02-01",
+  };
+  const page = (/** @type {Record<string, unknown>} */ row) =>
+    `<script>const guardians = ${JSON.stringify([row])};</script>`;
+  assert.equal(parseJudges(page(ok), "IT")?.length, 1);
+  assert.throws(() => parseJudges(page({ ...ok, judgeRank: "elder" }), "IT"), /unknown judgeRank/);
+  assert.throws(() => parseJudges(page({ ...ok, judgeRank: undefined }), "IT"), /unknown judgeRank/);
+  assert.throws(() => parseJudges(page({ ...ok, validUntil: undefined }), "IT"), /malformed validUntil/);
+  assert.throws(
+    () => parseJudges(page({ ...ok, accreditedOn: "2024-02-01T00:00:00Z" }), "IT"),
+    /malformed accreditedOn/,
+  );
+  assert.throws(() => parseJudges(page({ ...ok, displayName: " " }), "IT"), /missing displayName/);
+  assert.throws(() => parseJudges(page({ ...ok, veknNumber: "" }), "IT"), /veknNumber/);
+  // Rows of other countries are not validated: their shape is not our concern.
+  assert.deepEqual(parseJudges(page({ ...ok, countryCode: "FR", judgeRank: "Prince" }), "IT"), []);
+});
+
+test("shrankTooMuch() rejects a list that lost more than half its judges", () => {
+  assert.equal(shrankTooMuch(24, 12), false);
+  assert.equal(shrankTooMuch(24, 11), true);
+  assert.equal(shrankTooMuch(24, 30), false);
+  assert.equal(shrankTooMuch(0, 3), false, "no previous snapshot: nothing to compare");
 });
 
 test("data/vademecum.json yields unique itemSlug values (deep-link safety)", () => {

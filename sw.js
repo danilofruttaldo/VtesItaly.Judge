@@ -81,6 +81,24 @@ sw.addEventListener("activate", (e) => {
 const NETWORK_TIMEOUT_MS = 12000;
 
 /**
+ * Cached copy for a request the network could not serve. Navigations ignore
+ * the query string, so /judges.html?utm=x still finds the precached page.
+ * @param {Request} req
+ * @param {boolean} isHtml
+ * @returns {Promise<Response | undefined>}
+ */
+function fromCache(req, isHtml) {
+  return caches.match(req, { ignoreSearch: isHtml }).then((cached) => {
+    if (cached || !isHtml) return cached;
+    // An extensionless link (/faq, the old canonical) must land on its
+    // own page offline, not on the vademecum.
+    const path = new URL(req.url).pathname;
+    const page = /\/[^/.]+$/.test(path) ? `.${path}.html` : "./index.html";
+    return caches.match(page).then((hit) => hit || caches.match("./index.html"));
+  });
+}
+
+/**
  * @param {Request} req
  * @param {boolean} isHtml
  */
@@ -100,25 +118,18 @@ function networkFirst(req, isHtml) {
           .open(RUNTIME_CACHE)
           .then((c) => c.put(req, copy))
           .catch(() => {});
+        return resp;
       }
-      return resp;
+      // A 5xx/404 from Pages (outage, half-done deploy) must not hide a good
+      // cached copy of this same URL; otherwise the real error goes through
+      // (no index.html fallback here: a mistyped URL keeps its 404).
+      return caches.match(req, { ignoreSearch: isHtml }).then((cached) => cached || resp);
     })
     .catch(() => {
       if (timer) clearTimeout(timer);
-      return caches.match(req).then((cached) => {
-        if (cached) return cached;
-        if (isHtml) {
-          // An extensionless link (/faq, the old canonical) must land on its
-          // own page offline, not on the vademecum.
-          const path = new URL(req.url).pathname;
-          const page = /\/[^/.]+$/.test(path) ? `.${path}.html` : "./index.html";
-          return caches
-            .match(page)
-            .then((hit) => hit || caches.match("./index.html"))
-            .then((shell) => shell || new Response("", { status: 504, statusText: "Offline" }));
-        }
-        return new Response("", { status: 504, statusText: "Offline" });
-      });
+      return fromCache(req, isHtml).then(
+        (cached) => cached || new Response("", { status: 504, statusText: "Offline" }),
+      );
     });
 }
 
