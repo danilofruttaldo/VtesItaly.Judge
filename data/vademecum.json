@@ -11,32 +11,12 @@
   },
   {
     "category": "Errori procedurali",
-    "infraction": "Azione facoltativa dimenticata (stato ricostruibile)",
-    "reference": "///",
-    "sanction": "///",
-    "description": "Il giocatore si accorge di non aver compiuto un'azione facoltativa, ma da allora non ha visto, rivelato o pescato carte: lo stato di gioco è ancora ricostruibile. La guida V:EKN non prevede sanzioni per le azioni facoltative dimenticate: è una decisione di recupero, non un'infrazione.",
-    "example": "Dimenticato di prendere il pool dell'Edge ma ho appena usato una Blood Doll; dimenticato di pagare un costo extra facoltativo ma sono ancora nello stesso turno.",
-    "philosophy": "Le azioni facoltative dimenticate non violano il regolamento: sono scelte del giocatore. Se lo stato di gioco è ancora ricostruibile, la comunità italiana considera accettabile recuperare l'azione purché tutti i giocatori al tavolo siano d'accordo: il consenso unanime impedisce vantaggi a posteriori.",
-    "correzione": "Nessuna sanzione. Di base l'azione dimenticata è persa; si recupera solo se tutti i giocatori al tavolo sono d'accordo."
-  },
-  {
-    "category": "Errori procedurali",
-    "infraction": "Azione facoltativa dimenticata (stato non ricostruibile)",
-    "reference": "///",
-    "sanction": "///",
-    "description": "Il giocatore si accorge di non aver compiuto un'azione facoltativa, ma nel frattempo ha visto, rivelato o pescato altre carte: lo stato di gioco non è più ricostruibile in modo equo. La guida V:EKN non prevede sanzioni per le azioni facoltative dimenticate.",
-    "example": "Dimenticato di influenzare ma ho già scartato e ripescato la mano.",
-    "philosophy": "Una volta viste, rivelate o pescate altre carte, rimettere mano all'azione potrebbe alterare le informazioni su cui gli avversari hanno deciso. Perdere l'azione non è una sanzione ma la conseguenza del fatto che il momento giusto è passato.",
-    "correzione": "Nessuna sanzione. L'azione dimenticata è persa."
-  },
-  {
-    "category": "Errori procedurali",
     "infraction": "Carte pescate in più o viste per errore",
     "reference": "2.2",
     "sanction": "CAUTION",
     "description": "Il giocatore accede per errore a carte che non avrebbe diritto di vedere o pescare: pesca più carte del dovuto, vede o rivela carte della libreria, pesca nel momento sbagliato. Vale anche per la mano iniziale pescata con un numero errato di carte. Se nessuno ha visto la carta, si rimette a posto senza sanzione. Se il giudice ritiene l'accesso intenzionale, si applica VEKN 4.7 (Cheating), con squalifica.",
     "example": "Prende due carte dalla libreria invece di una; vede la prima carta della libreria mentre rimescola la mano; pesca 8 carte di libreria nella mano iniziale; pesca il rimpiazzo prima di aver annunciato tutti gli effetti della carta giocata.",
-    "philosophy": "Il gioco si basa sul controllo delle informazioni nascoste. Quasi sempre questi errori sono involontari: lo scopo è ristabilire l'equità senza bloccare il tavolo, tenendo traccia delle disattenzioni ripetute. La guida in vigore riunisce in un'unica infrazione quelle che prima erano regole separate (carte pescate in più, carte viste, mano iniziale): non esistono più il Warning per le carte pescate in più né la procedura speciale di rimescolare e pescare una carta in meno a inizio partita.",
+    "philosophy": "Il gioco si basa sul controllo delle informazioni nascoste. Quasi sempre questi errori sono involontari: lo scopo è ristabilire l'equità senza bloccare il tavolo, tenendo traccia delle disattenzioni ripetute. Carte pescate in più, carte viste e mano iniziale sbagliata rientrano tutte in questa infrazione, con la stessa sanzione e la stessa correzione.",
     "correzione": "Caution. Si annulla o si riduce l'informazione ottenuta: se le carte in più sono identificabili (verificate dal giudice o da testimoni) si rimettono quelle nell'area nascosta da cui provengono e si mescola; se non lo sono, si prende a caso il numero corrispondente di carte dalla mano e si mescolano nella libreria (o nella cripta). Lo stato di gioco si ricostruisce solo se non compromette le informazioni nascoste. Nei casi particolari decide il giudice principale."
   },
   {
@@ -46,7 +26,7 @@
     "sanction": "CAUTION",
     "description": "Il giocatore non pesca carte che avrebbe dovuto pescare: non ricostituisce la mano alla fine della fase dei servitori, dimentica la pesca richiesta da un effetto, pesca meno carte nella mano iniziale.",
     "example": "Mano da 6 a fine turno invece che da 7; un effetto dice di pescare una carta ma il giocatore se ne accorge solo alcuni turni dopo.",
-    "philosophy": "Rientra nello stesso errore di accesso alle carte delle carte pescate in più. La guida in vigore non prevede più il passaggio a Warning quando la mancata pesca dà un vantaggio: resta Caution, salvo intenzionalità (VEKN 4.7).",
+    "philosophy": "Rientra nello stesso errore di accesso alle carte delle carte pescate in più, con la stessa sanzione. Se il giudice ritiene la mancata pesca intenzionale, si applica VEKN 4.7 (Cheating).",
     "correzione": "Caution. Il giocatore completa le pescate mancanti."
   },
   {
@@ -66,7 +46,7 @@
     "sanction": "CAUTION - WARNING",
     "description": "Il giocatore mette in gioco una carta senza che il servitore che agisce o le condizioni del tavolo soddisfino i requisiti: clan, disciplina, capacità, titolo, setta.",
     "example": "Art Museum giocato senza controllare un Toreador ready; azione di Potence giocata da un vampiro che non ha la disciplina; reazione che richiede un titolo che il vampiro non ha.",
-    "philosophy": "È un caso tipico di violazione delle regole di gioco. La guida in vigore non riprende la vecchia prassi di considerare la carta giocata in modo legittimo quando un altro vampiro avrebbe potuto giocarla: si annulla la giocata. Se il giudice ritiene l'errore deliberato, si applica VEKN 4.7 (Cheating).",
+    "philosophy": "È un caso tipico di violazione delle regole di gioco. La giocata illegale si corregge con l'intervento meno invasivo possibile. Se il giudice ritiene l'errore deliberato, si applica VEKN 4.7 (Cheating).",
     "correzione": "Caution se basta un rollback: la carta torna in mano e, se nel frattempo il giocatore ha pescato il rimpiazzo, quella carta va mescolata nella libreria. Warning se lo stato di gioco non si può più correggere con un semplice rollback."
   },
   {
@@ -116,7 +96,7 @@
     "sanction": "STANDINGS ADJUSTMENT",
     "description": "Nei tornei con decklist, la lista è legale ma il mazzo no: numero di carte errato, carte illegali, vampiri di gruppi non compatibili, contenuto diverso dalla lista. Comprende le carte rimaste da partite precedenti e quelle mancanti dal proprio mazzo. Qualunque differenza tra mazzo e lista ha la stessa sanzione, a prescindere dal peso della carta.",
     "example": "59 carte di libreria con 60 in lista; nove Govern the Unaligned nel mazzo e dieci in lista; Lost in Crowds nel mazzo al posto di Into Thin Air in lista; una carta bandita come Anthelios, The Red Star nel mazzo; Enkidu (gruppo 4) e Beast, The Leatherface of Detroit (gruppo 2) nella stessa cripta; una carta dell'avversario precedente finita nel mazzo; una carta alterata con un'illustrazione che la rende irriconoscibile.",
-    "philosophy": "Se la lista è legale ma il mazzo no, la priorità è riportare il mazzo alla lista. Se la carta in lista ha requisiti incompatibili con la cripta e quella nel mazzo invece è coerente (mazzo solo Gangrel con Campground Hunting Ground in lista invece di Zoo Hunting Ground), il giudice corregge la lista. Il vecchio gradiente italiano (da Caution a squalifica secondo il peso strategico della carta) non è più applicabile: la guida in vigore permette deroghe solo al giudice principale, in casi eccezionali. Se il giudice ritiene che le carte siano state cambiate di proposito, si applica VEKN 4.7 (Cheating).",
+    "philosophy": "Se la lista è legale ma il mazzo no, la priorità è riportare il mazzo alla lista. Se la carta in lista ha requisiti incompatibili con la cripta e quella nel mazzo invece è coerente (mazzo solo Gangrel con Campground Hunting Ground in lista invece di Zoo Hunting Ground), il giudice corregge la lista. Il peso strategico della carta non cambia la sanzione: solo il giudice principale può discostarsi dalla guida, e solo in casi eccezionali. Se il giudice ritiene che le carte siano state cambiate di proposito, si applica VEKN 4.7 (Cheating).",
     "correzione": "Standings Adjustment. Prima del suo round successivo il giocatore adegua il mazzo alla lista (oppure il giudice corregge la lista, se l'errore era lì). Si recuperano le carte fuori posto, si mostrano agli avversari le carte sbagliate trovate in qualunque area e si sostituiscono con quelle giuste, seguendo la procedura della guida quando il numero di carte da togliere e da aggiungere non coincide. Se la carta mancante viene dal mazzo di un altro giocatore, si sanzionano entrambi."
   },
   {
@@ -136,7 +116,7 @@
     "sanction": "WARNING",
     "description": "Carte o buste presentano differenze fisiche (graffi, pieghe, scoloriture, segni di unghie, curvature, retro o spessori diversi) che potrebbero renderle riconoscibili, ma senza legame con il tipo, il clan, la disciplina o la funzione delle carte. Con buste opache si valutano le buste; con buste trasparenti, buste e carte.",
     "example": "Qualche busta con piccoli graffi distribuiti a caso tra libreria e cripta; tre carte con un angolo appena consumato, di tipi diversi (una master, un'azione, un modificatore d'azione).",
-    "philosophy": "Carte e buste si consumano nel corso del torneo. Senza uno schema il vantaggio potenziale è minimo: di solito basta spiegare il problema al giocatore e correggerlo. La marcatura si presume involontaria, salvo prove solide del contrario. Rispetto al vecchio vademecum la sanzione sale da Caution a Warning.",
+    "philosophy": "Carte e buste si consumano nel corso del torneo. Senza uno schema il vantaggio potenziale è minimo: di solito basta spiegare il problema al giocatore e correggerlo. La marcatura si presume involontaria, salvo prove solide del contrario.",
     "correzione": "Warning. Il giocatore sostituisce appena possibile le buste o le carte segnate. Se non ha buste di ricambio, deve imbustare di nuovo tutto il mazzo o farsi dare buste dallo staff, se disponibili. Con buste trasparenti e carte rovinate, il giudice principale può emettere proxy per le carte danneggiate."
   },
   {
@@ -156,7 +136,7 @@
     "sanction": "WARNING - STANDINGS ADJUSTMENT",
     "description": "Una busta si rompe durante la partita o risulta di colore leggermente diverso dalle altre, e la singola carta diventa riconoscibile dal retro. È un caso di marcatura senza schema.",
     "example": "Busta strappata su un angolo durante il mescolamento; busta di ricambio di un lotto diverso, con un colore leggermente differente; busta visibilmente più consumata delle altre.",
-    "philosophy": "La procedura condivisa in passato dai giudici italiani (proseguire con una carta in meno scelta dal giocatore, con una semplice Caution) non è compatibile con la guida in vigore: se il mazzo va modificato perché una carta non si può sostituire, la sanzione sale a Standings Adjustment.",
+    "philosophy": "Rientra in VEKN 3.7 come marcatura senza schema: la priorità è riportare il mazzo a buste uniformi. Se il mazzo va modificato perché una carta non si può sostituire, la sanzione sale a Standings Adjustment.",
     "correzione": "Warning e sostituzione della busta con una identica alle altre; se non ce n'è una uguale, il giocatore può imbustare di nuovo tutto il mazzo o farsi dare buste dallo staff. Se nemmeno così si risolve e bisogna modificare il mazzo, la sanzione sale a Standings Adjustment e la decklist si aggiorna di conseguenza; la modifica si può annullare se in seguito si trova una busta adatta."
   },
   {
@@ -176,7 +156,7 @@
     "sanction": "CAUTION",
     "description": "Il giocatore impiega molto più tempo del ragionevole per azioni, reazioni, decisioni o votazioni, rallentando il tavolo. Si applica a prescindere dall'intenzionalità. Se invece il ritardo è deliberato per sfruttare il limite di tempo del round, si applica VEKN 4.6 (Stalling).",
     "example": "Rilegge più volte le carte nelle ceneri di un altro giocatore senza che sia cambiato nulla; esita a lungo su decisioni semplici (bloccare, trasferire, votare); impiega troppo a mescolare dopo un effetto; si allontana dal tavolo senza permesso del giudice; ritarda di continuo l'annuncio del bersaglio di un'azione.",
-    "philosophy": "In una partita multigiocatore la lentezza danneggia tutto il tavolo. La regola non punisce le decisioni ponderate, ma i ritardi irragionevoli. Nel richiamo il giudice evita la parola \"stalling\" e usa formule come \"per favore, gioca più veloce\". La guida in vigore non ha più una regola separata per il superamento del tempo di preparazione della partita.",
+    "philosophy": "In una partita multigiocatore la lentezza danneggia tutto il tavolo. La regola non punisce le decisioni ponderate, ma i ritardi irragionevoli. Nel richiamo il giudice evita la parola \"stalling\" e usa formule come \"per favore, gioca più veloce\".",
     "correzione": "Caution. Se il gioco lento ha consumato molto tempo del round, il giudice può concedere tempo extra al tavolo."
   },
   {
@@ -206,7 +186,7 @@
     "sanction": "STANDINGS ADJUSTMENT",
     "description": "A partita iniziata, un giocatore, uno spettatore o un altro partecipante fornisce o riceve suggerimenti strategici o informazioni nascoste, oppure un giocatore consulta appunti o guide preparati prima del round. Non è aiuto esterno: rileggere la propria decklist, prendere appunti sulla partita in corso senza rallentare il gioco, discutere la scelta dei posti prima di sedersi al tavolo finale, il normale dialogo tra i giocatori dello stesso tavolo.",
     "example": "Il giocatore chiede all'amico alle sue spalle se salvare un vampiro; uno spettatore sussurra che la preda ha una Deflection in mano; un messaggio a un compagno di squadra per chiedere la giocata giusta; un giocatore già eliminato indica a un amico rimasto al tavolo il servitore più pericoloso.",
-    "philosophy": "Il torneo misura l'abilità di ciascun giocatore, non la capacità di seguire consigli esterni. È responsabile chi fornisce l'aiuto non richiesto, ma anche chi lo chiede, lo accetta o ne approfitta consapevolmente. Lo spettatore che non partecipa all'evento può essere allontanato dalla sede. Il vecchio gradiente italiano, che partiva da Warning e cresceva secondo l'impatto, è superato. Se c'è un accordo per predeterminare il risultato, si applica VEKN 4.9 (Collusion).",
+    "philosophy": "Il torneo misura l'abilità di ciascun giocatore, non la capacità di seguire consigli esterni. È responsabile chi fornisce l'aiuto non richiesto, ma anche chi lo chiede, lo accetta o ne approfitta consapevolmente. Lo spettatore che non partecipa all'evento può essere allontanato dalla sede. Se c'è un accordo per predeterminare il risultato, si applica VEKN 4.9 (Collusion).",
     "correzione": "Standings Adjustment a chi ha commesso l'infrazione: chi ha fornito l'aiuto e, se ha chiesto o usato l'aiuto, chi l'ha ricevuto, valutando intenzione, impatto sulla partita e richiesta. Se il giocatore rifiuta subito l'aiuto e chiama il giudice, la sanzione a suo carico può essere ridotta o annullata."
   },
   {
@@ -282,7 +262,7 @@
   {
     "category": "Accordi e scorrettezze",
     "infraction": "Accordo apparentemente svantaggioso",
-    "reference": "///",
+    "reference": "4.12",
     "sanction": "///",
     "description": "Un giocatore propone o accetta un accordo che, visto dall'esterno, sembra svantaggioso. Fare accordi di qualsiasi tipo è sempre lecito, anche quando sembrano perdenti: valutarne la convenienza fa parte dell'abilità di gioco, e i giocatori non sono obbligati a rispettarli.",
     "example": "",
