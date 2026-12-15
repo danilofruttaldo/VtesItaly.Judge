@@ -18,7 +18,7 @@ const FIXTURE = [
   {
     category: "Deck",
     infraction: "Buste segnate (senza schema)",
-    reference: "131",
+    reference: "3.7",
     sanction: "CAUTION",
     description: "Marcatura accidentale di buste protettive.",
     example: "Sleeve graffiata; angolo piegato.",
@@ -28,8 +28,8 @@ const FIXTURE = [
   {
     category: "Deck",
     infraction: "Buste segnate (con schema)",
-    reference: "132",
-    sanction: "GAME LOSS",
+    reference: "3.7",
+    sanction: "STANDINGS ADJUSTMENT",
     description: "Pattern di marcature riconoscibile dal retro.",
     example: "",
     philosophy: "",
@@ -38,8 +38,8 @@ const FIXTURE = [
   {
     category: "Condotta impropria",
     infraction: "Slow play",
-    reference: "141 - 162",
-    sanction: "CAUTION - GAME LOSS",
+    reference: "3.3 - 4.6",
+    sanction: "WARNING - DISQUALIFICATION",
     description: "Tempo eccessivo per le decisioni.",
     example: "Esitazioni prolungate quando il vantaggio sul tempo è già acquisito.",
     philosophy: "",
@@ -169,7 +169,7 @@ test("DOM smoke: full user flow on a small fixture", async () => {
   assert.match(emptyPenalty[0].textContent || "", /Nessuna azione specifica/);
 
   // Multi-sanction badge: range is now expanded to all intermediate steps
-  // (CAUTION → WARNING → GAME LOSS = 3 pills + 2 separators).
+  // (WARNING → STANDINGS ADJUSTMENT → DISQUALIFICATION = 3 pills + 2 separators).
   const slowCard = [...cards].find((c) => /slow play/i.test(c.querySelector(".item-title")?.textContent || ""));
   assert.ok(slowCard, "slow play card present");
   assert.ok(slowCard.classList.contains("item-multi"), "multi-sanction class on multi entry");

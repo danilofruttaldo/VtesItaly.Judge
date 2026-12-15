@@ -51,8 +51,8 @@ const sample = [
   {
     category: "DECK",
     infraction: "BUSTE SEGNATE",
-    reference: "131",
-    sanction: "CAUTION",
+    reference: "3.7",
+    sanction: "WARNING",
     description: "",
     example: "",
     philosophy: "",
@@ -61,8 +61,8 @@ const sample = [
   {
     category: "DECK",
     infraction: "BUSTE SEGNATE CON SCHEMA",
-    reference: "132",
-    sanction: "GAME LOSS",
+    reference: "3.7",
+    sanction: "STANDINGS ADJUSTMENT",
     description: "",
     example: "",
     philosophy: "",
@@ -71,8 +71,8 @@ const sample = [
   {
     category: "CONDOTTA IMPROPRIA",
     infraction: "BARARE",
-    reference: "163",
-    sanction: "DISQUALIFICATION WITHOUT PRIZE",
+    reference: "4.7",
+    sanction: "DISQUALIFICATION",
     description: "alterazione",
     example: "aggiungere pool",
     philosophy: "",
@@ -97,7 +97,7 @@ test("matchSearch is empty-query permissive", () => {
 
 test("matchSearch matches across infraction, correzione, reference, category", () => {
   assert.equal(matchSearch(sample[0], "buste"), true);
-  assert.equal(matchSearch(sample[0], "131"), true);
+  assert.equal(matchSearch(sample[0], "3.7"), true);
   assert.equal(matchSearch(sample[0], "deck"), true);
   assert.equal(matchSearch(sample[0], "sostituire"), true);
   assert.equal(matchSearch(sample[0], "nonesistente"), false);
@@ -131,39 +131,34 @@ test("groupByCategory preserves insertion order and groups items", () => {
   assert.equal(condotta.length, 2);
 });
 
-test("SANCTION_ORDER has the five canonical sanctions", () => {
-  assert.deepEqual(SANCTION_ORDER, [
-    "CAUTION",
-    "WARNING",
-    "GAME LOSS",
-    "DISQUALIFICATION",
-    "DISQUALIFICATION WITHOUT PRIZE",
-  ]);
+test("SANCTION_ORDER has the four canonical sanctions of the 2026 guide", () => {
+  assert.deepEqual(SANCTION_ORDER, ["CAUTION", "WARNING", "STANDINGS ADJUSTMENT", "DISQUALIFICATION"]);
 });
 
 test("judgesGuideUrl builds a Text Fragment URL for known rules", () => {
-  const url = judgesGuideUrl(131);
+  const url = judgesGuideUrl("3.7");
   assert.ok(url, "expected non-null URL for known rule");
   assert.ok(url.startsWith(JUDGES_GUIDE_URL + "#:~:text="), `unexpected url: ${url}`);
-  // The encoded fragment must contain the rule number with its dot separator
-  assert.ok(url.includes("131."));
+  // The encoded fragment must contain the section number with its dot separator
+  assert.ok(url.includes("3.7."));
   assert.ok(url.includes("Marked%20Cards"));
 });
 
 test("judgesGuideUrl returns null for unknown rule numbers", () => {
-  assert.equal(judgesGuideUrl(999), null);
-  assert.equal(judgesGuideUrl(0), null);
+  assert.equal(judgesGuideUrl("9.9"), null);
+  assert.equal(judgesGuideUrl("131"), null, "old three-digit numbers are gone");
+  assert.equal(judgesGuideUrl("toString"), null, "prototype keys are not rules");
 });
 
-test("JUDGES_GUIDE_RULES has unique numeric keys and well-formed titles", () => {
+test("JUDGES_GUIDE_RULES has unique section keys and well-formed titles", () => {
   // Catches accidental copy-paste duplicates that would silently break
   // deep-links to the VEKN Judges' Guide. The map is hand-maintained,
   // so a CI-level uniqueness check is cheaper than a post-mortem.
   const entries = Object.entries(JUDGES_GUIDE_RULES);
   assert.ok(entries.length > 0, "rules map must not be empty");
-  const numbers = entries.map(([k]) => Number(k));
+  const numbers = entries.map(([k]) => k);
   for (const n of numbers) {
-    assert.ok(Number.isInteger(n) && n > 0, `rule key ${n} must be a positive integer`);
+    assert.match(n, /^[2-4]\.\d{1,2}(\.\d)?$/, `rule key ${n} must be a section number of chapters 2-4`);
   }
   // Sets de-duplicate by definition; comparing sizes flags a duplicate key
   // even though Object.entries would have already collapsed plain duplicates.
@@ -185,30 +180,30 @@ test("parseReference handles empty / placeholder cells", () => {
 });
 
 test("parseReference parses a single rule number", () => {
-  const out = parseReference("131");
+  const out = parseReference("3.1.2");
   assert.equal(out.length, 1);
   const r = out[0];
   assert.ok(r && r.url && r.title);
-  assert.equal(r.number, 131);
-  assert.ok(r.url.includes("131."));
-  assert.ok(r.title.startsWith("131."));
+  assert.equal(r.number, "3.1.2");
+  assert.ok(r.url.includes("3.1.2."));
+  assert.ok(r.title.startsWith("3.1.2."));
 });
 
-test("parseReference parses a range like '141 - 162' as two anchor numbers", () => {
-  const out = parseReference("141 - 162");
+test("parseReference parses a pair like '3.3 - 4.6' as two anchor numbers", () => {
+  const out = parseReference("3.3 - 4.6");
   assert.equal(out.length, 2);
   const [a, b] = out;
   assert.ok(a && b && a.url && b.url);
-  assert.equal(a.number, 141);
-  assert.equal(b.number, 162);
+  assert.equal(a.number, "3.3");
+  assert.equal(b.number, "4.6");
   assert.ok(a.url.includes("Slow%20Play"));
   assert.ok(b.url.includes("Stalling"));
 });
 
 test("parseReference returns null url for unknown numbers", () => {
-  const out = parseReference("999");
+  const out = parseReference("9.9");
   assert.equal(out.length, 1);
-  assert.equal(out[0].number, 999);
+  assert.equal(out[0].number, "9.9");
   assert.equal(out[0].url, null);
   assert.equal(out[0].title, null);
 });
@@ -224,12 +219,12 @@ test("parseSanction expands multi-sanction range to all intermediate steps", () 
   // Two-endpoint form is shorthand for a severity range: the parser
   // expands it so the judge sees every intermediate sanction (not just
   // the bookends) as a possible outcome.
-  const out = parseSanction("CAUTION - GAME LOSS");
+  const out = parseSanction("CAUTION - STANDINGS ADJUSTMENT");
   assert.equal(out.kind, "multi");
-  assert.deepEqual(out.sanctions, ["CAUTION", "WARNING", "GAME LOSS"]);
+  assert.deepEqual(out.sanctions, ["CAUTION", "WARNING", "STANDINGS ADJUSTMENT"]);
 
-  const range = parseSanction("GAME LOSS - DISQUALIFICATION WITHOUT PRIZE");
-  assert.deepEqual(range.sanctions, ["GAME LOSS", "DISQUALIFICATION", "DISQUALIFICATION WITHOUT PRIZE"]);
+  const range = parseSanction("WARNING - DISQUALIFICATION");
+  assert.deepEqual(range.sanctions, ["WARNING", "STANDINGS ADJUSTMENT", "DISQUALIFICATION"]);
 
   const adjacent = parseSanction("CAUTION - WARNING");
   assert.deepEqual(adjacent.sanctions, ["CAUTION", "WARNING"]);
@@ -253,10 +248,10 @@ test("parseSanction surfaces unknown values as placeholder description", () => {
 });
 
 test("parseSanction tolerates whitespace around the separator", () => {
-  const out = parseSanction("CAUTION  -  GAME LOSS");
+  const out = parseSanction("CAUTION  -  STANDINGS ADJUSTMENT");
   assert.equal(out.kind, "multi");
   // Whitespace-tolerant parsing still expands the range.
-  assert.deepEqual(out.sanctions, ["CAUTION", "WARNING", "GAME LOSS"]);
+  assert.deepEqual(out.sanctions, ["CAUTION", "WARNING", "STANDINGS ADJUSTMENT"]);
 });
 
 test("highlightHtml escapes plain text when query is empty", () => {
@@ -284,13 +279,10 @@ test("highlightHtml returns escaped text when no match", () => {
 });
 
 test("highlightHtml: long query that is a substring of a longer phrase", () => {
-  // Real-world case: searching "DISQUALIFICATION" against a heading like
-  // "DISQUALIFICATION WITHOUT PRIZE" must mark the full query once, not
-  // overlap or skip the trailing token.
-  assert.equal(
-    highlightHtml("DISQUALIFICATION WITHOUT PRIZE", "DISQUALIFICATION"),
-    "<mark>DISQUALIFICATION</mark> WITHOUT PRIZE",
-  );
+  // Real-world case: searching "STANDINGS" against a sanction like
+  // "STANDINGS ADJUSTMENT" must mark the full query once, not overlap or
+  // skip the trailing token.
+  assert.equal(highlightHtml("STANDINGS ADJUSTMENT", "STANDINGS"), "<mark>STANDINGS</mark> ADJUSTMENT");
 });
 
 test("highlightHtml: overlapping candidate matches collapse to non-overlapping spans", () => {
@@ -314,23 +306,23 @@ test("extractMentionedRules collects in-prose rule numbers, dedup vs reference",
   const item = {
     category: "Deck",
     infraction: "Buste segnate (con schema)",
-    reference: "132",
-    sanction: "GAME LOSS",
-    description: "Schema riconoscibile dal retro. Vedi 163. Cheating - Fraud.",
+    reference: "3.7",
+    sanction: "STANDINGS ADJUSTMENT",
+    description: "Schema riconoscibile dal retro. Vedi 4.7. Cheating; vedi anche VEKN 3.1.2.",
     example: "Tutte le master segnate; cripta distinguibile.",
-    philosophy: "VEKN 132 base; se intenzionale → 163.",
-    correzione: "Sostituire le buste; in caso di intent applicare 163.",
+    philosophy: "VEKN 3.7 base; se intenzionale → 4.7.",
+    correzione: "Sostituire le buste; in caso di intent applicare 4.7, oppure 4.12.",
   };
   const out = extractMentionedRules(item);
-  // 132 is the canonical reference → not duplicated; 163 is mentioned in
-  // multiple fields → returned once.
+  // 3.7 is the canonical reference → not duplicated; 4.7 is mentioned in
+  // multiple fields → returned once. Sorted numerically (4.7 < 4.12).
   assert.deepEqual(
     out.map((r) => r.number),
-    [163],
+    ["3.1.2", "4.7", "4.12"],
   );
-  const r = out[0];
+  const r = out[1];
   assert.ok(r && r.url);
-  assert.ok(r.url.includes("163."));
+  assert.ok(r.url.includes("4.7."));
 });
 
 test("extractMentionedRules ignores numbers not in the rules map", () => {
@@ -339,12 +331,12 @@ test("extractMentionedRules ignores numbers not in the rules map", () => {
     infraction: "Y",
     reference: "",
     sanction: "",
-    description: "Una mano da 7 carte; cripta da 12; libreria 90.",
+    description: "Una mano da 7 carte; cripta da 12; libreria 90; torneo del 15.05.2026; versione 1.1.3; sezione 3.1.",
     example: "",
     philosophy: "",
     correzione: "",
   };
-  // 7, 12, 90 are not 3-digit; nothing matches the map.
+  // Plain numbers, dates and dotted numbers outside the rules map are ignored.
   assert.deepEqual(extractMentionedRules(item), []);
 });
 
@@ -355,30 +347,30 @@ test("extractMentionedRules handles null/missing fields without throwing", () =>
 });
 
 test("highlightProse linkifies known rule numbers in prose", () => {
-  const out = highlightProse("Vedi 163. Cheating per dettagli.", "");
+  const out = highlightProse("Vedi 4.7. Cheating per dettagli.", "");
   // Inline citations are <button data-rule="N"> so they trigger the
   // local modal instead of attempting an external Text Fragment scroll.
-  assert.match(out, /<button[^>]*class="rule-mention"[^>]*data-rule="163"[^>]*>163<\/button>/);
+  assert.match(out, /<button[^>]*class="rule-mention"[^>]*data-rule="4.7"[^>]*>4.7<\/button>/);
   assert.ok(out.includes("Vedi "));
   assert.ok(out.includes(". Cheating per dettagli."));
 });
 
 test("highlightProse leaves non-rule numbers as plain text", () => {
-  const out = highlightProse("Mano 7, libreria 90, anno 2026.", "");
-  assert.equal(out, "Mano 7, libreria 90, anno 2026.");
+  const out = highlightProse("Mano 7, libreria 90, anno 2026, data 4.7.2026, punti 3,5.", "");
+  assert.equal(out, "Mano 7, libreria 90, anno 2026, data 4.7.2026, punti 3,5.");
 });
 
 test("highlightProse marks query AND linkifies rule on overlap", () => {
-  // Query "163" overlaps the rule citation: both decorations apply.
-  const out = highlightProse("Regola 163 nel testo.", "163");
-  assert.match(out, /<button[^>]*class="rule-mention"[^>]*data-rule="163"[^>]*>(<mark>163<\/mark>|163)<\/button>/);
+  // Query "4.7" overlaps the rule citation: both decorations apply.
+  const out = highlightProse("Regola 4.7 nel testo.", "4.7");
+  assert.match(out, /<button[^>]*class="rule-mention"[^>]*data-rule="4.7"[^>]*>(<mark>4.7<\/mark>|4.7)<\/button>/);
   assert.ok(out.includes("<mark>"), "mark should appear somewhere");
 });
 
 test("highlightProse escapes HTML and still linkifies", () => {
-  const out = highlightProse("<script> 163 </script>", "");
+  const out = highlightProse("<script> 4.12 </script>", "");
   assert.ok(out.startsWith("&lt;script&gt;"));
-  assert.match(out, /<button[^>]*class="rule-mention"[^>]*data-rule="163"[^>]*>163<\/button>/);
+  assert.match(out, /<button[^>]*class="rule-mention"[^>]*data-rule="4.12"[^>]*>4.12<\/button>/);
 });
 
 test("highlightProse handles empty / null inputs", () => {
@@ -392,8 +384,7 @@ test("JUDGES_GUIDE_RULE_TEXTS covers every rule in JUDGES_GUIDE_RULES", () => {
   // rule; if a rule is in the index map but missing a verbatim text,
   // the chip would render as a dead button. Catch that gap at CI time.
   for (const k of Object.keys(JUDGES_GUIDE_RULES)) {
-    const n = Number(k);
-    const rule = JUDGES_GUIDE_RULE_TEXTS[n];
+    const rule = JUDGES_GUIDE_RULE_TEXTS[k];
     assert.ok(rule, `missing rule text for ${k}`);
     assert.ok(rule.heading.startsWith(`${k}.`), `heading for ${k} must start with "${k}."`);
     assert.ok(rule.intro, `rule ${k} must have an intro`);
@@ -402,7 +393,7 @@ test("JUDGES_GUIDE_RULE_TEXTS covers every rule in JUDGES_GUIDE_RULES", () => {
 });
 
 test("renderRuleHtml emits structured sections for a known rule", () => {
-  const out = renderRuleHtml(131);
+  const out = renderRuleHtml("2.2");
   assert.ok(out, "should return non-null for a known rule");
   assert.match(out, /<section class="rule-section rule-section-intro">/);
   assert.match(out, /<section class="rule-section rule-section-penalty"><h3>Penalty<\/h3>/);
@@ -410,34 +401,34 @@ test("renderRuleHtml emits structured sections for a known rule", () => {
 });
 
 test("renderRuleHtml emits an examples list when provided", () => {
-  const out = renderRuleHtml(131);
+  const out = renderRuleHtml("3.7");
   assert.ok(out);
   assert.match(out, /<section class="rule-section rule-section-examples"><h3>Examples<\/h3><ul><li>/);
 });
 
 test("renderRuleHtml renders bullet lines as <ul>", () => {
-  const out = renderRuleHtml(101);
+  const out = renderRuleHtml("3.1.1");
   assert.ok(out);
-  assert.match(out, /<ul><li>The decklist contains an illegal number of cards\.<\/li>/);
+  assert.match(out, /<ul><li>The list contains fewer cards than the format minimum/);
 });
 
 test("renderRuleHtml escapes HTML in source text", () => {
   // The rule data is plain text but we still defend against future edits
   // that might accidentally include raw HTML (or malicious paste).
-  const out = renderRuleHtml(122);
+  const out = renderRuleHtml("2.2");
   assert.ok(out && !out.includes("<script>"), "must not pass through raw <script>");
 });
 
 test("renderRuleHtml returns null for an unknown rule number", () => {
-  assert.equal(renderRuleHtml(999), null);
-  assert.equal(renderRuleHtml(0), null);
+  assert.equal(renderRuleHtml("9.9"), null);
+  assert.equal(renderRuleHtml("131"), null);
 });
 
 test("validateEntry accepts a canonical entry", () => {
   const r = validateEntry({
     category: "Deck",
     infraction: "Buste segnate",
-    reference: "131",
+    reference: "3.7",
     sanction: "CAUTION",
     description: "ok",
     example: "una sleeve graffiata",
@@ -457,7 +448,7 @@ test("validateEntry rejects non-objects", () => {
 });
 
 test("validateEntry flags missing, extra and non-string fields", () => {
-  const r = validateEntry({ category: "X", infraction: "Y", reference: "131", sanction: "CAUTION" });
+  const r = validateEntry({ category: "X", infraction: "Y", reference: "3.7", sanction: "CAUTION" });
   assert.equal(r.ok, false);
   assert.ok(r.errors.some((e) => e.includes("description")));
   assert.ok(r.errors.some((e) => e.includes("example")));
@@ -466,7 +457,7 @@ test("validateEntry flags missing, extra and non-string fields", () => {
   const r2 = validateEntry({
     category: "X",
     infraction: "Y",
-    reference: "131",
+    reference: "3.7",
     sanction: "CAUTION",
     description: "",
     example: "",
@@ -480,7 +471,7 @@ test("validateEntry flags missing, extra and non-string fields", () => {
   const r3 = validateEntry({
     category: "X",
     infraction: "Y",
-    reference: "131",
+    reference: "3.7",
     sanction: "CAUTION",
     description: 42,
     example: "",
@@ -524,7 +515,7 @@ test("validateEntry rejects malformed reference and unknown sanction", () => {
 });
 
 test("validateEntry accepts canonical placeholder and range forms", () => {
-  for (const ref of ["", "///", "131", "141 - 162", "141  -  162"]) {
+  for (const ref of ["", "///", "3.7", "3.1.2", "4.12", "3.3 - 4.6", "3.3  -  4.6"]) {
     const r = validateEntry({
       category: "X",
       infraction: "Y",
@@ -537,7 +528,7 @@ test("validateEntry accepts canonical placeholder and range forms", () => {
     });
     assert.equal(r.ok, true, `ref ${JSON.stringify(ref)} should pass: ${r.errors.join(", ")}`);
   }
-  for (const s of ["", "???", "///", "CAUTION", "CAUTION - GAME LOSS", "DISQUALIFICATION WITHOUT PRIZE"]) {
+  for (const s of ["", "???", "///", "CAUTION", "STANDINGS ADJUSTMENT", "WARNING - DISQUALIFICATION"]) {
     const r = validateEntry({
       category: "X",
       infraction: "Y",

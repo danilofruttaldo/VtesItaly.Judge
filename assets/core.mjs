@@ -6,7 +6,7 @@ import { JUDGES_GUIDE_RULE_TEXTS } from "./judges-guide-rules.mjs";
 
 export { JUDGES_GUIDE_RULE_TEXTS };
 
-export const SANCTION_ORDER = ["CAUTION", "WARNING", "GAME LOSS", "DISQUALIFICATION", "DISQUALIFICATION WITHOUT PRIZE"];
+export const SANCTION_ORDER = ["CAUTION", "WARNING", "STANDINGS ADJUSTMENT", "DISQUALIFICATION"];
 
 const SANCTION_SET = new Set(SANCTION_ORDER);
 
@@ -15,9 +15,8 @@ const SANCTION_SET = new Set(SANCTION_ORDER);
 export const SANCTION_LABELS = {
   CAUTION: "Caution",
   WARNING: "Warning",
-  "GAME LOSS": "Game loss",
+  "STANDINGS ADJUSTMENT": "Standings adjustment",
   DISQUALIFICATION: "Disqualification",
-  "DISQUALIFICATION WITHOUT PRIZE": "DQ senza premio",
 };
 
 /* Short, lowercase tokens for each sanction. Used as `data-s1`/`data-s2`
@@ -28,9 +27,8 @@ export const SANCTION_LABELS = {
 export const SANCTION_SLUGS = {
   CAUTION: "caution",
   WARNING: "warning",
-  "GAME LOSS": "game-loss",
+  "STANDINGS ADJUSTMENT": "sa",
   DISQUALIFICATION: "dq",
-  "DISQUALIFICATION WITHOUT PRIZE": "dqnp",
 };
 
 /* Italian descriptions for entries where the sanction field is empty or
@@ -53,8 +51,8 @@ export const SANCTION_FALLBACKS = {
  * Parses the raw SANZIONE cell into a structured form so the rendering layer
  * can decide colors, badges, and filter membership without re-parsing.
  *
- * Multi-sanction cells use " - " as separator (e.g. "CAUTION - GAME LOSS"
- * for slow play, where the severity depends on intent). Both endpoints must
+ * Multi-sanction cells use " - " as separator (e.g. "CAUTION - WARNING"
+ * for a missed mandatory effect, where the severity depends on impact). Both endpoints must
  * be canonical; otherwise the cell is treated as a placeholder.
  *
  * @param {string | null | undefined} raw
@@ -73,9 +71,10 @@ export function parseSanction(raw) {
     .map((s) => s.trim())
     .filter(Boolean);
   if (parts.length >= 2 && parts.every((p) => SANCTION_SET.has(p))) {
-    // Two-endpoint form ("CAUTION - GAME LOSS") is shorthand for a severity
-    // range. Expand it to include every intermediate sanction so the judge
-    // sees the full gradient (CAUTION → WARNING → GAME LOSS) instead of
+    // Two-endpoint form ("WARNING - DISQUALIFICATION") is shorthand for a
+    // severity range. Expand it to include every intermediate sanction so the
+    // judge sees the full gradient (WARNING → STANDINGS ADJUSTMENT →
+    // DISQUALIFICATION) instead of
     // just the bookends — the middle outcomes are equally valid rulings.
     const startIdx = SANCTION_ORDER.indexOf(parts[0]);
     const endIdx = SANCTION_ORDER.indexOf(parts[parts.length - 1]);
@@ -95,42 +94,45 @@ export function parseSanction(raw) {
 
 export const JUDGES_GUIDE_URL = "https://www.vekn.net/judges-guide";
 
-/* Map of penalty rule numbers to the exact heading text on the Judges' Guide
- * page. The page has no id/name anchors, so we deep-link via Text Fragments
- * (`#:~:text=...`), supported in Chromium/Safari and falling back to the top
- * of the page on Firefox. Headings start with "NNN. Title", which is unique
- * enough that the trailing-dot form already disambiguates from in-text
- * mentions. The full title is used here for robust matching and as the link's
- * accessible name. Source verified against the live Judges' Guide HTML.
+/* Map of infraction section numbers to the exact heading text on the
+ * Tournament Conduct & Infraction Guide page (effective August 7, 2026).
+ * The page has no id/name anchors, so the "Apri su VEKN" link deep-links via
+ * Text Fragments (`#:~:text=...`), supported in Chromium/Safari and falling
+ * back to the top of the page on Firefox. Keys are section numbers as strings
+ * ("2.1", "3.1.2", "4.12"). Source verified against the live guide HTML.
  *
  * Maintenance: VEKN occasionally renumbers/renames sections. Verify against
  * https://www.vekn.net/judges-guide at least once a year; mismatches here
  * silently break deep-links without raising any error.
  */
-/** @type {Record<number, string>} */
+/** @type {Record<string, string>} */
 export const JUDGES_GUIDE_RULES = {
-  101: "101. Deck Problem - Illegal Decklist",
-  102: "102. Deck Problem - Illegal Main Deck (Legal Decklist)",
-  103: "103. Deck Problem - Illegal Main Deck (No Decklist Used)",
-  111: "111. Procedural Error - Minor",
-  112: "112. Procedural Error - Major",
-  113: "113. Procedural Error - Severe",
-  114: "114. Procedural Error - Misrepresentation",
-  121: "121. Card Drawing - Drawing Extra Cards",
-  122: "122. Card Drawing - Looking at Extra Cards",
-  123: "123. Card Drawing - Improper Drawing at Start of Game",
-  124: "124. Card Drawing - Failure to Draw",
-  131: "131. Marked Cards - No Pattern",
-  132: "132. Marked Cards - Observable Pattern",
-  141: "141. Slow Play - Playing Slowly",
-  142: "142. Slow Play - Exceeding Pre-Game Time Limit",
-  151: "151. Unsportsmanlike Conduct - Minor",
-  152: "152. Unsportsmanlike Conduct - Major",
-  153: "153. Unsportsmanlike Conduct - Severe",
-  161: "161. Cheating - Bribery",
-  162: "162. Cheating - Stalling",
-  163: "163. Cheating - Fraud",
-  164: "164. Cheating - Collusion",
+  2.1: "2.1. Procedural Error — Missed Mandatory Effect",
+  2.2: "2.2. Procedural Error — Card Access Error",
+  2.3: "2.3. Procedural Error — Game Rule Violation",
+  2.4: "2.4. Procedural Error — Failure to Maintain Game State",
+  "3.1.1": "3.1.1. Deck Problem — Illegal Decklist",
+  "3.1.2": "3.1.2. Deck Problem — Illegal Main Deck (Legal Decklist)",
+  "3.1.3": "3.1.3. Deck Problem — Illegal Main Deck (No Decklists Used)",
+  3.2: "3.2. Tournament Error — Outside Assistance",
+  3.3: "3.3. Tournament Error — Slow Play",
+  3.4: "3.4. Tournament Error — Limited Procedure Violation",
+  3.5: "3.5. Tournament Error — Public Information Miscommunication",
+  3.6: "3.6. Tournament Error — Obscuring Game State",
+  3.7: "3.7. Tournament Error — Marked Cards",
+  3.8: "3.8. Tournament Error — Insufficient Shuffling",
+  4.1: "4.1. Unsportsmanlike Conduct — Minor",
+  4.2: "4.2. Unsportsmanlike Conduct — Major",
+  4.3: "4.3. Unsportsmanlike Conduct — Aggressive Behaviour",
+  4.4: "4.4. Unsportsmanlike Conduct — Bribery and Wagering",
+  4.5: "4.5. Unsportsmanlike Conduct — Theft of Tournament Material",
+  4.6: "4.6. Unsportsmanlike Conduct — Stalling",
+  4.7: "4.7. Unsportsmanlike Conduct — Cheating",
+  4.8: "4.8. Unsportsmanlike Conduct — Fraud",
+  4.9: "4.9. Unsportsmanlike Conduct — Collusion",
+  "4.10": "4.10. Unsportsmanlike Conduct — Health & Safety Disruption",
+  4.11: "4.11. Unsportsmanlike Conduct — Rage-Quitting",
+  4.12: "4.12. Unsportsmanlike Conduct — Failure to Play to Win",
 };
 
 /**
@@ -140,10 +142,11 @@ export const JUDGES_GUIDE_RULES = {
  * "view source on VEKN" footer inside the rule modal — the modal itself
  * uses the locally-stored verbatim text from JUDGES_GUIDE_RULE_TEXTS, so
  * unreliable Text Fragment scrolling no longer affects the primary path.
- * @param {number} ruleNumber
+ * @param {string} ruleNumber
  * @returns {string | null}
  */
 export function judgesGuideUrl(ruleNumber) {
+  if (!Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULES, ruleNumber)) return null;
   const title = JUDGES_GUIDE_RULES[ruleNumber];
   if (!title) return null;
   return `${JUDGES_GUIDE_URL}#:~:text=${encodeURIComponent(title)}`;
@@ -153,7 +156,7 @@ export function judgesGuideUrl(ruleNumber) {
  * Renders a single line of regulation prose: HTML-escapes everything,
  * then promotes the verbatim **bold** markers from the source data to
  * <strong>. No other markdown is supported — the source is plain text
- * with explicit emphasis on penalty severity ("**Game loss**").
+ * with explicit emphasis on penalty severity ("**Warning**").
  * @param {string} line
  * @returns {string}
  */
@@ -216,12 +219,12 @@ function renderRuleBlock(text) {
  * has no canonical text in JUDGES_GUIDE_RULE_TEXTS. The output renders
  * Definition / Examples / Philosophy / Penalty as labelled sections so
  * the structure mirrors the rest of the vademecum cards.
- * @param {number} ruleNumber
+ * @param {string} ruleNumber
  * @returns {string | null}
  */
 export function renderRuleHtml(ruleNumber) {
+  if (!Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULE_TEXTS, ruleNumber)) return null;
   const rule = JUDGES_GUIDE_RULE_TEXTS[ruleNumber];
-  if (!rule) return null;
   const sections = [];
   if (rule.intro) {
     sections.push(`<section class="rule-section rule-section-intro">${renderRuleBlock(rule.intro)}</section>`);
@@ -244,19 +247,43 @@ export function renderRuleHtml(ruleNumber) {
 }
 
 /**
- * @typedef {{ number: number, title: string | null, url: string | null }} ReferenceLink
+ * @typedef {{ number: string, title: string | null, url: string | null }} ReferenceLink
  */
 
+/* A section number of the guide: two or three dot-separated integers
+ * ("2.1", "3.1.2", "4.12"). */
+const RULE_NUMBER_RE = /^\d+(?:\.\d+)*$/;
+
+/* Matches a section number inside prose ("VEKN 3.1.2", "vedi 4.7."). The
+ * lookarounds keep it from matching inside longer dotted tokens (dates,
+ * versions); unknown numbers are dropped by the JUDGES_GUIDE_RULES lookup. */
+const RULE_MENTION_RE = /(?<![\d.])(\d\.\d{1,2}(?:\.\d{1,2})?)(?![\d]|\.\d)/g;
+
 /**
- * Parses a CSV "RIFERIMENTI" cell into one or more rule links.
+ * Orders section numbers numerically, part by part ("3.2" < "3.10" < "4.1").
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+export function compareRuleNumbers(a, b) {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? -1) - (pb[i] ?? -1);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/**
+ * Parses the `reference` cell into one or more rule links.
  *
  * The cell contains either:
  *   - "" or "///" → no reference
- *   - a single number (e.g. "131")
- *   - a range "N1 - N2" (e.g. "141 - 162") which maps to TWO separate links:
- *     the start and end numbers. We don't expand the range because the rules
- *     between them aren't always relevant (the CSV uses the range as a "see
- *     these two rules" shorthand, not "every rule in between").
+ *   - a single section number (e.g. "3.7")
+ *   - a pair "N1 - N2" (e.g. "3.3 - 4.6") which maps to TWO separate links:
+ *     the start and end sections. It is a "see these two rules" shorthand,
+ *     not "every rule in between".
  *
  * The url is null when the number is unknown — callers should fall back to
  * plain text in that case to avoid linking into thin air.
@@ -271,12 +298,11 @@ export function parseReference(ref) {
   const parts = trimmed.split(/\s*-\s*/).filter(Boolean);
   const out = [];
   for (const part of parts) {
-    const n = parseInt(part, 10);
-    if (!Number.isFinite(n)) continue;
+    if (!RULE_NUMBER_RE.test(part)) continue;
     out.push({
-      number: n,
-      title: JUDGES_GUIDE_RULES[n] || null,
-      url: judgesGuideUrl(n),
+      number: part,
+      title: Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULES, part) ? JUDGES_GUIDE_RULES[part] : null,
+      url: judgesGuideUrl(part),
     });
   }
   return out;
@@ -284,14 +310,13 @@ export function parseReference(ref) {
 
 /**
  * Scans an entry's prose fields (description, example, philosophy,
- * correzione) for VEKN rule numbers that exist in JUDGES_GUIDE_RULES,
+ * correzione) for guide section numbers that exist in JUDGES_GUIDE_RULES,
  * deduplicating against the canonical `reference` cell. Used to surface
  * every applicable rule as a clickable chip so the judge doesn't have to
- * re-read the prose to find an inline "VEKN 102" or "163. Cheating".
+ * re-read the prose to find an inline "VEKN 3.1.2" or "4.7. Cheating".
  *
- * Matches 3-digit standalone tokens and filters them through the rules
- * map — non-rule numbers (counts, years) are dropped because they don't
- * collide with the 101–164 keyspace.
+ * Non-rule dotted numbers are dropped because they don't appear in the
+ * rules map.
  *
  * @param {VademecumEntry | null | undefined} item
  * @returns {ReferenceLink[]}
@@ -299,22 +324,20 @@ export function parseReference(ref) {
 export function extractMentionedRules(item) {
   if (!item) return [];
   const primary = new Set(parseReference(item.reference).map((p) => p.number));
-  /** @type {Set<number>} */
+  /** @type {Set<string>} */
   const found = new Set();
   const fields = [item.description, item.example, item.philosophy, item.correzione];
   for (const field of fields) {
     if (!field) continue;
-    const matches = String(field).matchAll(/\b(\d{3})\b/g);
-    for (const m of matches) {
-      const n = parseInt(m[1], 10);
-      if (!Number.isFinite(n)) continue;
+    for (const m of String(field).matchAll(RULE_MENTION_RE)) {
+      const n = m[1];
       if (!Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULES, n)) continue;
       if (primary.has(n)) continue;
       found.add(n);
     }
   }
   return [...found]
-    .sort((a, b) => a - b)
+    .sort(compareRuleNumbers)
     .map((n) => ({ number: n, title: JUDGES_GUIDE_RULES[n], url: judgesGuideUrl(n) }));
 }
 
@@ -409,11 +432,11 @@ export function highlightHtml(text, query) {
 
 /**
  * Renders prose text with both query-highlight (<mark>) decoration and
- * inline rule-number linkification: any 3-digit token that maps to a
- * known JUDGES_GUIDE_RULES entry becomes a clickable deep-link to the
- * Judges' Guide, while the search query (if any) is wrapped in <mark>.
+ * inline rule-number linkification: any section number ("3.1.2") that maps
+ * to a known JUDGES_GUIDE_RULES entry becomes a button opening the rule
+ * modal, while the search query (if any) is wrapped in <mark>.
  *
- * Both decorations can overlap on the same range (e.g. searching "163"
+ * Both decorations can overlap on the same range (e.g. searching "4.7"
  * inside a citation): we split the source at every boundary and emit
  * each segment with whichever decorations fully cover it. Adjacent
  * <mark>s on different segments are valid HTML and render correctly,
@@ -427,10 +450,10 @@ export function highlightProse(text, query) {
   const src = text === null || text === undefined ? "" : String(text);
   if (!src) return "";
 
-  /** @type {{ start: number, end: number, number: number }[]} */
+  /** @type {{ start: number, end: number, number: string }[]} */
   const ruleAnns = [];
-  for (const m of src.matchAll(/\b(\d{3})\b/g)) {
-    const n = parseInt(m[1], 10);
+  for (const m of src.matchAll(RULE_MENTION_RE)) {
+    const n = m[1];
     if (Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULES, n)) {
       ruleAnns.push({
         start: /** @type {number} */ (m.index),
@@ -560,22 +583,18 @@ export function groupByCategory(items) {
  * example, philosophy, correzione. Only category and infraction must be
  * non-empty; the rest may be empty strings, but they MUST be present as strings.
  */
-const REFERENCE_RE = /^(|\/\/\/|\d+|\d+\s*-\s*\d+)$/;
+const REFERENCE_RE = /^(|\/\/\/|\d+(?:\.\d+)+|\d+(?:\.\d+)+\s*-\s*\d+(?:\.\d+)+)$/;
 const SANCTION_VALUES = new Set([
   "",
   "???",
   "///",
   ...SANCTION_ORDER,
   "CAUTION - WARNING",
-  "CAUTION - GAME LOSS",
+  "CAUTION - STANDINGS ADJUSTMENT",
   "CAUTION - DISQUALIFICATION",
-  "CAUTION - DISQUALIFICATION WITHOUT PRIZE",
-  "WARNING - GAME LOSS",
+  "WARNING - STANDINGS ADJUSTMENT",
   "WARNING - DISQUALIFICATION",
-  "WARNING - DISQUALIFICATION WITHOUT PRIZE",
-  "GAME LOSS - DISQUALIFICATION",
-  "GAME LOSS - DISQUALIFICATION WITHOUT PRIZE",
-  "DISQUALIFICATION - DISQUALIFICATION WITHOUT PRIZE",
+  "STANDINGS ADJUSTMENT - DISQUALIFICATION",
 ]);
 /* Field order mirrors the VEKN Judges' Guide structure (Definition →
  * Example(s) → Philosophy → Penalty), with `sanction` carrying the
@@ -613,7 +632,9 @@ export function validateEntry(entry) {
   if (typeof e.category === "string" && e.category.trim() === "") errors.push("category is empty");
   if (typeof e.infraction === "string" && e.infraction.trim() === "") errors.push("infraction is empty");
   if (typeof e.reference === "string" && !REFERENCE_RE.test(e.reference)) {
-    errors.push(`reference "${e.reference}" does not match /^(|\\/\\/\\/|\\d+|\\d+\\s*-\\s*\\d+)$/`);
+    errors.push(
+      `reference "${e.reference}" is not a guide section number ("3.7"), a pair ("3.3 - 4.6"), "///" or empty`,
+    );
   }
   if (typeof e.sanction === "string" && !SANCTION_VALUES.has(e.sanction)) {
     errors.push(`sanction "${e.sanction}" is not in the canonical set`);

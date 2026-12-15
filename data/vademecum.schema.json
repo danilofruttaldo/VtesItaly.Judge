@@ -23,8 +23,8 @@
         },
         "reference": {
           "type": "string",
-          "pattern": "^(|///|\\d+|\\d+\\s*-\\s*\\d+)$",
-          "description": "Riferimento alla VEKN Judges' Guide. Vuoto, '///', singolo numero (es. '131') o range (es. '141 - 162')."
+          "pattern": "^(|///|\\d+(\\.\\d+)+|\\d+(\\.\\d+)+\\s*-\\s*\\d+(\\.\\d+)+)$",
+          "description": "Sezione della VEKN Tournament Conduct & Infraction Guide (in vigore dal 7 agosto 2026). Vuoto, '///', singola sezione (es. '3.7') o coppia di sezioni (es. '3.3 - 4.6')."
         },
         "sanction": {
           "type": "string",
@@ -34,19 +34,14 @@
             "///",
             "CAUTION",
             "WARNING",
-            "GAME LOSS",
+            "STANDINGS ADJUSTMENT",
             "DISQUALIFICATION",
-            "DISQUALIFICATION WITHOUT PRIZE",
             "CAUTION - WARNING",
-            "CAUTION - GAME LOSS",
+            "CAUTION - STANDINGS ADJUSTMENT",
             "CAUTION - DISQUALIFICATION",
-            "CAUTION - DISQUALIFICATION WITHOUT PRIZE",
-            "WARNING - GAME LOSS",
+            "WARNING - STANDINGS ADJUSTMENT",
             "WARNING - DISQUALIFICATION",
-            "WARNING - DISQUALIFICATION WITHOUT PRIZE",
-            "GAME LOSS - DISQUALIFICATION",
-            "GAME LOSS - DISQUALIFICATION WITHOUT PRIZE",
-            "DISQUALIFICATION - DISQUALIFICATION WITHOUT PRIZE"
+            "STANDINGS ADJUSTMENT - DISQUALIFICATION"
           ],
           "description": "Sanzione canonica, range fra due sanzioni canoniche con separatore ' - ', o placeholder '???'/'///'/''."
         },

@@ -9,7 +9,15 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { faqSlug, itemSlug, validateData, validateFaqData, countFaqs } from "../assets/core.mjs";
+import {
+  JUDGES_GUIDE_RULES,
+  faqSlug,
+  itemSlug,
+  parseReference,
+  validateData,
+  validateFaqData,
+  countFaqs,
+} from "../assets/core.mjs";
 import { parseJudges, shrankTooMuch } from "../scripts/fetch-judges.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -53,6 +61,36 @@ test("data/vademecum.json has at least one entry per declared category-infractio
         dups.map((d) => `  rows ${d.first} & ${d.second}: ${JSON.stringify(d.key.split("\n"))}`).join("\n"),
     );
   }
+});
+
+test("data/vademecum.json cites only sections of the guide in force", () => {
+  // Every reference must resolve to a rule with local text, so no chip
+  // renders as "not mapped" after a VEKN renumbering.
+  const data = JSON.parse(RAW);
+  /** @type {string[]} */
+  const unknown = [];
+  data.forEach((/** @type {{ infraction: string, reference: string }} */ e) => {
+    for (const p of parseReference(e.reference)) {
+      if (!Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULES, p.number))
+        unknown.push(`${e.infraction}: ${p.number}`);
+    }
+  });
+  assert.deepEqual(unknown, [], `references to unknown sections:\n  ${unknown.join("\n  ")}`);
+});
+
+test("data/vademecum.json has no leftovers of the pre-August-2026 guide", () => {
+  // Game Loss and Disqualification without Prize no longer exist, and the
+  // old three-digit rule numbers (101-164) would silently stop linking.
+  const legacy = /game loss|without prize|senza premio|dqwop|\b1[0-6]\d\b/i;
+  const data = JSON.parse(RAW);
+  /** @type {string[]} */
+  const hits = [];
+  data.forEach((/** @type {Record<string, string>} */ e) => {
+    for (const [k, v] of Object.entries(e)) {
+      if (legacy.test(v)) hits.push(`${e.infraction} [${k}]: ${v.match(legacy)?.[0]}`);
+    }
+  });
+  assert.deepEqual(hits, [], `legacy terms found:\n  ${hits.join("\n  ")}`);
 });
 
 test("data/faq.json is valid JSON", () => {

@@ -54,7 +54,7 @@ const el = {
   ruleDialogSource: /** @type {HTMLAnchorElement | null} */ (document.getElementById("rule-dialog-source")),
 };
 
-/** @param {{ number: number | string, title?: string | null }} p */
+/** @param {{ number: string, title?: string | null }} p */
 function renderRefChip(p) {
   const label = `Rif. ${p.number}`;
   // Rules without a known canonical entry render as a non-interactive chip
@@ -62,14 +62,14 @@ function renderRefChip(p) {
   // broken link. Rules with text in JUDGES_GUIDE_RULE_TEXTS open the local
   // modal (no flaky external Text Fragment, fully offline).
   if (!Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULE_TEXTS, p.number)) {
-    const reason = "Regola non mappata nella VEKN Judges' Guide";
+    const reason = "Regola non presente nella guida V:EKN in vigore";
     return `<span class="item-ref item-ref-unknown" title="${escapeHtml(reason)}" aria-label="${escapeHtml(label)} — ${escapeHtml(reason)}">${escapeHtml(label)}</span>`;
   }
   // Single, uniform chip style for every actionable reference — both the
   // canonical RIFERIMENTI cell and the in-prose mentions land on the same
   // modal, so the previous primary/mentioned split lost meaning.
-  const titleAttr = p.title ? p.title : `Articolo ${p.number} della VEKN Judges' Guide`;
-  return `<button type="button" class="item-ref" data-rule="${p.number}" title="${escapeHtml(titleAttr)}" aria-label="${escapeHtml(label)} — apre l'articolo della VEKN Judges' Guide">${escapeHtml(label)}</button>`;
+  const titleAttr = p.title ? p.title : `Sezione ${p.number} della guida V:EKN`;
+  return `<button type="button" class="item-ref" data-rule="${p.number}" title="${escapeHtml(titleAttr)}" aria-label="${escapeHtml(label)} — apre la sezione della guida V:EKN">${escapeHtml(label)}</button>`;
 }
 
 /** @param {{ reference?: string } & Record<string, unknown>} item */
@@ -195,8 +195,8 @@ function renderUnsafe() {
       // specifica oltre alla sanzione." so the judge sees explicitly
       // that no extra correction is required beyond the standard penalty.
       // Prose fields use highlightProse: it both wraps the search query in
-      // <mark> AND linkifies any 3-digit rule number that matches the
-      // VEKN Judges' Guide map, so a citation like "163. Cheating" inside
+      // <mark> AND linkifies any section number ("3.1.2") that matches the
+      // VEKN Judges' Guide map, so a citation like "4.7. Cheating" inside
       // the body becomes a clickable deep-link without re-reading the prose.
       const defHtml = it.description ? highlightProse(it.description, state.query) : "";
       const exHtml = it.example ? highlightProse(it.example, state.query) : "";
@@ -371,8 +371,8 @@ function bindEvents() {
     const trigger = /** @type {HTMLElement | null} */ (t.closest("[data-rule]"));
     if (!trigger) return;
     e.preventDefault();
-    const n = parseInt(trigger.getAttribute("data-rule") || "", 10);
-    if (Number.isFinite(n)) openRuleDialog(n);
+    const n = trigger.getAttribute("data-rule") || "";
+    if (n) openRuleDialog(n);
   });
 
   if (el.ruleDialog) {
@@ -400,9 +400,10 @@ function bindEvents() {
  * failed silently on Firefox and intermittently on Safari/Chrome. The
  * "Apri su VEKN" footer link is preserved as an escape hatch to the live
  * source. */
-/** @param {number} ruleNumber */
+/** @param {string} ruleNumber */
 function openRuleDialog(ruleNumber) {
   if (!el.ruleDialog || !el.ruleDialogTitle || !el.ruleDialogBody) return;
+  if (!Object.prototype.hasOwnProperty.call(JUDGES_GUIDE_RULE_TEXTS, ruleNumber)) return;
   const rule = JUDGES_GUIDE_RULE_TEXTS[ruleNumber];
   const body = renderRuleHtml(ruleNumber);
   if (!rule || !body) return;

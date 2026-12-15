@@ -12,9 +12,8 @@
   /* Sanction colors — readable on dark bg, distinct hue per severity */
   --s-caution: #5b9dd9;
   --s-warning: #e0a93b;
-  --s-gameloss: #d97a3b;
+  --s-sa: #d97a3b;
   --s-dq: #c84b4b;
-  --s-dqnp: #8b1e3f;
   --s-other: #6b6b75;
 
   /* Mark highlight (search hits): same hue as caution but tuned for body
@@ -34,9 +33,8 @@
     --border-strong: #b6b6c0;
     --s-caution: #1f6cb0;
     --s-warning: #b87a07;
-    --s-gameloss: #b7531a;
+    --s-sa: #b7531a;
     --s-dq: #a8333a;
-    --s-dqnp: #5a0f29;
     --s-other: #7a7a85;
     /* Boosted opacity + darker fg pushes contrast clearly past WCAG AA
      * (4.5:1) on the body background — readability of highlighted hits
@@ -409,14 +407,11 @@ main {
 .item[data-s1="warning"] {
   --edge-from: var(--s-warning);
 }
-.item[data-s1="game-loss"] {
-  --edge-from: var(--s-gameloss);
+.item[data-s1="sa"] {
+  --edge-from: var(--s-sa);
 }
 .item[data-s1="dq"] {
   --edge-from: var(--s-dq);
-}
-.item[data-s1="dqnp"] {
-  --edge-from: var(--s-dqnp);
 }
 .item[data-s1="other"] {
   --edge-from: var(--s-other);
@@ -427,14 +422,11 @@ main {
 .item[data-s2="warning"] {
   --edge-to: var(--s-warning);
 }
-.item[data-s2="game-loss"] {
-  --edge-to: var(--s-gameloss);
+.item[data-s2="sa"] {
+  --edge-to: var(--s-sa);
 }
 .item[data-s2="dq"] {
   --edge-to: var(--s-dq);
-}
-.item[data-s2="dqnp"] {
-  --edge-to: var(--s-dqnp);
 }
 
 /* Colored bar that sits flush against the sanction name area. Single
@@ -479,7 +471,7 @@ main {
 }
 
 /* Arrow between two pills on multi-sanction items reads as a severity
- * range ("CAUTION → GAME LOSS"), not as cumulative penalties. We make
+ * range ("CAUTION → WARNING"), not as cumulative penalties. We make
  * it visually distinct from the body text so the relationship between
  * the two pills is unambiguous on a quick scan. */
 .badge-sep {
@@ -501,26 +493,18 @@ main {
   border-color: color-mix(in srgb, var(--s-warning) 40%, transparent);
   background: color-mix(in srgb, var(--s-warning) 10%, transparent);
 }
-.badge[data-sanction="GAME LOSS"] {
-  color: var(--s-gameloss);
-  border-color: color-mix(in srgb, var(--s-gameloss) 40%, transparent);
-  background: color-mix(in srgb, var(--s-gameloss) 10%, transparent);
+.badge[data-sanction="STANDINGS ADJUSTMENT"] {
+  color: var(--s-sa);
+  border-color: color-mix(in srgb, var(--s-sa) 40%, transparent);
+  background: color-mix(in srgb, var(--s-sa) 10%, transparent);
 }
 .badge[data-sanction="DISQUALIFICATION"] {
   color: var(--s-dq);
   border-color: color-mix(in srgb, var(--s-dq) 40%, transparent);
   background: color-mix(in srgb, var(--s-dq) 10%, transparent);
 }
-.badge[data-sanction="DISQUALIFICATION WITHOUT PRIZE"] {
-  color: #e8a0b3;
-  border-color: color-mix(in srgb, var(--s-dqnp) 60%, transparent);
-  background: color-mix(in srgb, var(--s-dqnp) 25%, transparent);
-}
 
 @media (prefers-color-scheme: light) {
-  .badge[data-sanction="DISQUALIFICATION WITHOUT PRIZE"] {
-    color: #5a0f29;
-  }
 }
 
 .badge-tbd {
@@ -1443,7 +1427,7 @@ span.item-ref.item-ref-unknown {
 }
 
 /* Rank → color: Elder/Ancilla/Neonate map to the existing severity
- * palette by descending intensity (DQ → game-loss → caution). This
+ * palette by descending intensity (DQ → standings adjustment → caution). This
  * isn't a sanction — re-using the palette just keeps the visual
  * language consistent across the three pages. The text is pulled 30%
  * toward --fg: the raw palette on its own 10% tint at 11px missed WCAG AA
@@ -1455,9 +1439,9 @@ span.item-ref.item-ref-unknown {
 }
 
 .j-rank-badge[data-rank="ancilla-judge"] {
-  color: color-mix(in srgb, var(--s-gameloss) 70%, var(--fg));
-  border-color: color-mix(in srgb, var(--s-gameloss) 40%, transparent);
-  background: color-mix(in srgb, var(--s-gameloss) 10%, transparent);
+  color: color-mix(in srgb, var(--s-sa) 70%, var(--fg));
+  border-color: color-mix(in srgb, var(--s-sa) 40%, transparent);
+  background: color-mix(in srgb, var(--s-sa) 10%, transparent);
 }
 
 .j-rank-badge[data-rank="neonate-judge"] {

@@ -40,8 +40,9 @@ prima di ogni push; bypass con `SKIP_VERIFY=1 git push` solo in casi eccezionali
 direttamente. Lo schema canonico è in [`data/vademecum.schema.json`](data/vademecum.schema.json) ed è validato
 ad ogni `npm test` da [`tests/data.test.mjs`](tests/data.test.mjs) — voci malformate fanno fallire la CI.
 
-Lo schema riflette la struttura della VEKN Judges' Guide (Definition, Example(s),
-Philosophy, Penalty). Le label di sezione nella card riprendono letteralmente i
+Lo schema riflette la struttura della VEKN Tournament Conduct & Infraction Guide
+(in vigore dal 7 agosto 2026; sostituisce la vecchia Judges' Guide): Definition,
+Example(s), Philosophy, Penalty. Le label di sezione nella card riprendono letteralmente i
 termini VEKN in inglese:
 
 | Campo JSON    | UI label   | VEKN subsection | Note                                                  |
@@ -58,8 +59,8 @@ Schema per voce:
 {
   "category": "Categoria",
   "infraction": "Titolo dell'infrazione",
-  "reference": "131",
-  "sanction": "CAUTION",
+  "reference": "3.7",
+  "sanction": "WARNING",
   "description": "Quando si verifica la fattispecie",
   "example": "Casistiche concrete separate da '; '",
   "philosophy": "Razionale della regola",
@@ -67,13 +68,20 @@ Schema per voce:
 }
 ```
 
-- `sanction` può essere singola (`CAUTION`, `WARNING`, `GAME LOSS`, `DISQUALIFICATION`,
-  `DISQUALIFICATION WITHOUT PRIZE`), un range fra due sanzioni canoniche con
-  separatore (es. `CAUTION - GAME LOSS`), o un placeholder (`???` da definire,
-  `///` caso particolare, `""` non specificato).
-- `reference` accetta numero singolo (`131`), range (`141 - 162`), vuoto o `///`.
-  Numeri noti vengono linkati alla [VEKN Judges' Guide](https://www.vekn.net/judges-guide)
-  via Text Fragment (verificati 22/22 contro la pagina live).
+- `sanction` può essere singola (`CAUTION`, `WARNING`, `STANDINGS ADJUSTMENT`,
+  `DISQUALIFICATION`), un range fra due sanzioni canoniche con separatore
+  (es. `WARNING - DISQUALIFICATION`, espanso a tutti i gradini intermedi), o un
+  placeholder (`???` da definire, `///` caso particolare, `""` non specificato).
+  Game Loss e Disqualification without Prize non esistono più dalla guida 2026:
+  `tests/data.test.mjs` fa fallire la CI se ricompaiono.
+- `reference` accetta una sezione della guida (`3.7`, `3.1.2`, `4.12`), una coppia
+  (`3.3 - 4.6`), vuoto o `///`. Ogni sezione citata deve esistere in
+  `JUDGES_GUIDE_RULES` (gate in `tests/data.test.mjs`). Le sezioni citate nel testo
+  (es. "VEKN 4.7") diventano pulsanti che aprono la regola.
+- Il testo inglese delle 26 infrazioni (sezioni 2.1-4.12) sta in
+  `assets/judges-guide-rules.mjs`, ricavato dalla pagina
+  [vekn.net/judges-guide](https://www.vekn.net/judges-guide) del 15/12/2026. Se VEKN
+  aggiorna la guida, va rigenerato insieme a `JUDGES_GUIDE_RULES` in `core.mjs`.
 - `description`, `example`, `philosophy`, `correzione` sono tutti campi obbligatori
   ma possono essere stringhe vuote. Le sezioni Definition/Example/Philosophy
   rendono solo se popolate; **Penalty** è sempre rendered — quando `correzione`

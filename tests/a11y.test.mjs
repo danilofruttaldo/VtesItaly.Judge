@@ -20,7 +20,7 @@ const FIXTURE = [
   {
     category: "Deck",
     infraction: "Buste segnate (senza schema)",
-    reference: "131",
+    reference: "3.7",
     sanction: "CAUTION",
     description: "Marcatura accidentale di buste protettive.",
     example: "Sleeve graffiata; angolo piegato.",
@@ -30,8 +30,8 @@ const FIXTURE = [
   {
     category: "Condotta impropria",
     infraction: "Slow play",
-    reference: "141 - 162",
-    sanction: "CAUTION - GAME LOSS",
+    reference: "3.3 - 4.6",
+    sanction: "WARNING - DISQUALIFICATION",
     description: "Tempo eccessivo per le decisioni.",
     example: "Esitazioni prolungate quando il vantaggio sul tempo è già acquisito.",
     philosophy: "",
