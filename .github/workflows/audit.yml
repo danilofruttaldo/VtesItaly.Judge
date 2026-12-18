@@ -24,5 +24,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # The Node of .nvmrc, like every other workflow: the npm that runs
+          # the audit then matches the one of ci and of local development.
+          node-version-file: .nvmrc
+
       # npm audit reads package-lock.json only: no install needed.
       - run: npm audit --audit-level=high
