@@ -4,6 +4,23 @@ Vademecum sanzioni VTES Italia — strumento consultabile da telefono per arbitr
 
 Sito statico (vanilla JS, GitHub Pages, PWA).
 
+## Strumenti
+
+Niente Node da installare su Windows. `prepara-strumenti.ps1` scarica il Node di `.nvmrc` (lì c'è solo la versione maggiore) in `C:\src\.strumenti\node-<n>`, la cartella condivisa da tutti i progetti in `C:\src`: senza permessi di amministratore, con controllo SHA-256, ARM64 nativo sul Surface. Per togliere tutto basta cancellare `.strumenti`.
+
+```powershell
+.\prepara-strumenti.ps1          # la prima volta, e dopo un cambio di .nvmrc (-Aggiorna scarica anche le patch nuove)
+. .\prepara-strumenti.ps1        # come sopra, e mette quel Node per primo nel PATH della shell
+npm ci
+npm run dev
+```
+
+`-NodeArch x64` mette un Node x64 in `node-<n>-x64`, solo se un modulo nativo non esiste per ARM64.
+
+In VS Code (`.vscode/`) il terminale integrato, la configurazione di avvio del dev server e i task (`strumenti: prepara`, `test`, ...) usano già `../.strumenti/node-<n>`.
+
+La versione di Node si sceglie solo in `.nvmrc`: la CI la legge con `setup-node` (`node-version-file`), e le copie che la ripetono per forza (`engines` in `package.json`, i percorsi in `.vscode/`, i workflow) le controlla `tests/versions.test.mjs`, così un cambio dimenticato a metà fa fallire i test.
+
 ## Sviluppo locale
 
 ```bash
@@ -20,7 +37,7 @@ Per servire localmente:
 npm run dev         # @web/dev-server su http://localhost:8766 (watch + live-reload + apre il browser)
 ```
 
-⚠️ **`engines` chiede Node >=22, e il vecchio tetto `<24` è caduto.** Il floor sale perché lo pretende `@web/dev-server` 1.0; il tetto lo aveva messo un commit del 2026-05-18 senza spiegare da cosa proteggesse, e il 2026-08-15 i fatti lo smentiscono: su Node 24 passano `typecheck`, `lint`, `format:check` e `npm test`, e il dev server serve le pagine (200 su `index.html` e `judges.html`). ⚠️ Il dev server **non lo copre nessun gate** — non essendo in CI, va provato a mano dopo ogni suo aggiornamento, altrimenti si rompe e ce ne si accorge alla prima sessione di lavoro.
+⚠️ `engines` chiede la versione maggiore di `.nvmrc` (`@web/dev-server` 1.0 vuole almeno Node 22). ⚠️ Il dev server **non lo copre nessun gate** — non essendo in CI, va provato a mano dopo ogni suo aggiornamento, altrimenti si rompe e ce ne si accorge alla prima sessione di lavoro.
 
 ⚠️ Qui `typescript` sta sulla **7.x**, a differenza dei repo Astro (`vtesItaly.Site`, `danilofruttaldo.Site`, `Wow.Manager`) che restano bloccati alla 6: quelli passano da `astro check`, che con il compilatore nativo in Go non parte. Questo chiama `tsc` diretto, quindi il vincolo non lo tocca. Verificato che il typecheck sia vivo e non solo verde, iniettando due errori (`TS2345` su un argomento sbagliato e `TS18047` su un null): li becca entrambi.
 
