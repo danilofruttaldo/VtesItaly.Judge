@@ -2,9 +2,13 @@
 # e senza permessi di amministratore:
 #   - SDK .NET del canale di global.json (11.0.100 -> canale 11.0)
 #   - Node della versione di .nvmrc (24)
+#   - Python della versione di .python-version (3.11), con uv, in un ambiente .venv nel progetto
+#     con i pacchetti di requirements-dev.txt
 # Finiscono in C:\src\.strumenti (la cartella accanto ai progetti, condivisa tra tutti):
 #   .strumenti\dotnet      SDK .NET, piu' versioni affiancate
 #   .strumenti\node-<n>    Node <n>
+#   .strumenti\uv          uv (scarica Python e crea gli ambienti)
+#   .strumenti\python      le versioni di Python scaricate da uv
 # Per togliere tutto basta cancellare la cartella. Scarica solo quello che manca.
 #
 #   .\prepara-strumenti.ps1             prepara
@@ -71,6 +75,51 @@ if (Test-Path $nvmrc) {
     }
   }
   $env:PATH = "$node;$env:PATH"
+}
+
+# ---- Python ----
+$pythonVersion = Join-Path $progetto '.python-version'
+if (Test-Path $pythonVersion) {
+  $pyVersione = (Get-Content $pythonVersion -Raw).Trim()
+  $uvDir = Join-Path $strumenti 'uv'
+  $uv = Join-Path $uvDir 'uv.exe'
+  if ($Aggiorna -or -not (Test-Path $uv)) {
+    $file = "uv-$(if ($arch -eq 'arm64') { 'aarch64' } else { 'x86_64' })-pc-windows-msvc.zip"
+    $base = 'https://github.com/astral-sh/uv/releases/latest/download'
+    Write-Host "uv ($file) in $uvDir"
+    $zip = Join-Path $env:TEMP $file
+    Invoke-WebRequest "$base/$file" -OutFile $zip -UseBasicParsing
+    $hash = (-split (Invoke-RestMethod "$base/$file.sha256"))[0]
+    if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $hash.ToUpper()) { throw "uv: impronta SHA-256 diversa da quella pubblicata" }
+    $tmp = "$uvDir-nuovo"
+    if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+    New-Item -ItemType Directory $tmp | Out-Null
+    tar -xf $zip -C $tmp
+    if ($LASTEXITCODE) { throw "uv: estrazione non riuscita" }
+    Remove-Item $zip -Force
+    if (Test-Path $uvDir) { Remove-Item $uvDir -Recurse -Force }
+    Move-Item (Get-ChildItem $tmp -Recurse -Filter uv.exe | Select-Object -First 1).Directory.FullName $uvDir
+    if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+  }
+  # Python solo quello scaricato da uv in .strumenti, mai quello di sistema.
+  $env:UV_PYTHON_INSTALL_DIR = Join-Path $strumenti 'python'
+  $env:UV_PYTHON_PREFERENCE = 'only-managed'
+  $env:UV_CACHE_DIR = Join-Path $strumenti 'uv-cache'
+  $venv = Join-Path $progetto '.venv'
+  $py = Join-Path $venv 'Scripts\python.exe'
+  $attuale = if (Test-Path $py) { & $py -c "import sys; print('%d.%d' % sys.version_info[:2])" } else { '' }
+  if ($Aggiorna -or $attuale -ne $pyVersione) {
+    Write-Host "Python $pyVersione in $venv"
+    & $uv venv $venv --python $pyVersione --clear --quiet
+    if ($LASTEXITCODE) { throw "Python: ambiente .venv non creato" }
+  }
+  $requisiti = Join-Path $progetto 'requirements-dev.txt'
+  if (Test-Path $requisiti) {
+    & $uv pip install --python $py -r $requisiti --quiet
+    if ($LASTEXITCODE) { throw "Python: pacchetti di requirements-dev.txt non installati" }
+  }
+  $env:VIRTUAL_ENV = $venv
+  $env:PATH = "$(Join-Path $venv 'Scripts');$uvDir;$env:PATH"
 }
 
 Write-Host "Strumenti pronti in $strumenti"
