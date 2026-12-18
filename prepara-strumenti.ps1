@@ -1,0 +1,76 @@
+# Prepara gli strumenti di sviluppo che il progetto chiede, senza installare niente nel sistema
+# e senza permessi di amministratore:
+#   - SDK .NET del canale di global.json (11.0.100 -> canale 11.0)
+#   - Node della versione di .nvmrc (24)
+# Finiscono in C:\src\.strumenti (la cartella accanto ai progetti, condivisa tra tutti):
+#   .strumenti\dotnet      SDK .NET, piu' versioni affiancate
+#   .strumenti\node-<n>    Node <n>
+# Per togliere tutto basta cancellare la cartella. Scarica solo quello che manca.
+#
+#   .\prepara-strumenti.ps1             prepara
+#   .\prepara-strumenti.ps1 -Aggiorna   scarica anche le correzioni uscite dopo
+#   -NodeArch x64                       Node x64 anche su ARM64 (in node-<n>-x64), per i progetti
+#                                       con dipendenze native che non esistono per ARM64
+#   . .\prepara-strumenti.ps1           (da un altro script) prepara e mette gli strumenti nel PATH
+param([switch]$Aggiorna, [ValidateSet('', 'x64', 'arm64')][string]$NodeArch = '')
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$progetto = $PSScriptRoot
+$strumenti = if ($env:STRUMENTI_DIR) { $env:STRUMENTI_DIR } else { Join-Path (Split-Path -Parent $progetto) '.strumenti' }
+$arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+New-Item -ItemType Directory -Force $strumenti | Out-Null
+
+# ---- .NET ----
+$globalJson = Join-Path $progetto 'global.json'
+if (Test-Path $globalJson) {
+  $versione = (Get-Content $globalJson -Raw | ConvertFrom-Json).sdk.version
+  $canale = ($versione -split '\.')[0..1] -join '.'
+  $dotnet = Join-Path $strumenti 'dotnet'
+  $sdk = Join-Path $dotnet 'sdk'
+  $presente = (Test-Path $sdk) -and @(Get-ChildItem $sdk -Directory | Where-Object Name -like "$canale.*").Count -gt 0
+  if ($Aggiorna -or -not $presente) {
+    Write-Host "SDK .NET $canale ($arch) in $dotnet"
+    $script = Join-Path $env:TEMP 'dotnet-install.ps1'
+    Invoke-WebRequest 'https://dot.net/v1/dotnet-install.ps1' -OutFile $script -UseBasicParsing
+    & $script -Channel $canale -Quality GA -InstallDir $dotnet -Architecture $arch -NoPath
+    Remove-Item $script -Force
+  }
+  $env:DOTNET_ROOT = $dotnet
+  $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+  $env:PATH = "$dotnet;$env:PATH"
+}
+
+# ---- Node ----
+$nvmrc = Join-Path $progetto '.nvmrc'
+if (Test-Path $nvmrc) {
+  $major = (Get-Content $nvmrc -Raw).Trim().TrimStart('v')
+  $archNode = if ($NodeArch) { $NodeArch } else { $arch }
+  $node = Join-Path $strumenti $(if ($archNode -eq $arch) { "node-$major" } else { "node-$major-$archNode" })
+  $exe = Join-Path $node 'node.exe'
+  if ($Aggiorna -or -not (Test-Path $exe)) {
+    $base = "https://nodejs.org/dist/latest-v$major.x"
+    $riga = (Invoke-RestMethod "$base/SHASUMS256.txt") -split "`n" | Where-Object { $_ -match "  node-v[\d.]+-win-$archNode\.zip$" }
+    $hash, $file = -split $riga
+    $attuale = if (Test-Path $exe) { & $exe --version } else { '' }
+    if ($file -notlike "node-$attuale-*") {
+      Write-Host "Node $file in $node"
+      $zip = Join-Path $env:TEMP $file
+      Invoke-WebRequest "$base/$file" -OutFile $zip -UseBasicParsing
+      if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $hash.ToUpper()) { throw "Node: impronta SHA-256 diversa da quella pubblicata" }
+      $tmp = "$node-nuovo"
+      if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+      New-Item -ItemType Directory $tmp | Out-Null
+      tar -xf $zip -C $tmp
+      if ($LASTEXITCODE) { throw "Node: estrazione non riuscita" }
+      Remove-Item $zip -Force
+      if (Test-Path $node) { Remove-Item $node -Recurse -Force }
+      Move-Item (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName $node
+      Remove-Item $tmp -Recurse -Force
+    }
+  }
+  $env:PATH = "$node;$env:PATH"
+}
+
+Write-Host "Strumenti pronti in $strumenti"
