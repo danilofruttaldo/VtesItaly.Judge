@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Judge: dev (8766)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "${workspaceFolder}/../.strumenti/node-24/npm.cmd",
+      "runtimeArgs": ["run", "dev"],
+      "env": {
+        "PATH": "${workspaceFolder}/../.strumenti/node-24;${env:PATH}"
+      },
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

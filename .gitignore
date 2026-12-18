@@ -5,7 +5,10 @@ Thumbs.db
 _site/
 
 # Editor (local F5 dev profile — not shared)
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
 
 # Node tooling (lint/format/test only — the site itself has no JS deps)
 node_modules/

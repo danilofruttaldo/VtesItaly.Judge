@@ -34,6 +34,14 @@ for (const file of readdirSync(join(ROOT, ".github/workflows")).filter((f) => /\
     }
   });
 }
+for (const file of [".vscode/settings.json", ".vscode/launch.json", ".vscode/tasks.json"]) {
+  test(`${file} uses the Node of .nvmrc from ../.strumenti`, () => {
+    const found = [...read(file).matchAll(/\.strumenti\/node-(\d+)/g)].map((m) => m[1]);
+    assert.ok(found.length > 0, "no .strumenti/node-<n> path");
+    assert.deepEqual(new Set(found), new Set([NODE]));
+  });
+}
+
 test("no Dockerfile pins another Node", () => {
   if (!existsSync(join(ROOT, "Dockerfile"))) return;
   for (const m of read("Dockerfile").matchAll(/FROM node:(\d+)/g)) assert.equal(m[1], NODE);
